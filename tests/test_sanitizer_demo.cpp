@@ -10,7 +10,7 @@
 
 TEST_CASE(sanitizer_demo_out_of_bounds) {
   std::vector<int> cells(10, 0);
-  volatile std::size_t index = cells.size();  // uno de mas
+  volatile std::size_t index = cells.size(); // uno de mas
   volatile int value = cells.data()[index];
   static_cast<void>(value);
 }
