@@ -18,7 +18,3 @@ TEST_CASE(game_starts_in_ready_state) {
   CHECK(game.start());
   CHECK(game.isRunning());
 }
-
-TEST_CASE(falla_a_proposito_para_probar_el_ci) {
-  CHECK_EQ(1, 2);
-}
