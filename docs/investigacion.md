@@ -8,10 +8,11 @@
 
 | Qué | Enlace |
 |---|---|
-| Run del job de sanitizers en verde (código actual) | _pendiente: pegar URL del run_ |
-| Run en rojo provocado (bug de memoria a propósito) | _pendiente: pegar URL del run_ |
-| Commit que provoca el rojo | _pendiente_ |
-| Commit que lo revierte | _pendiente_ |
+| Job `sanitizers` en verde (código actual, rama `ci/sanitizers`) | [run 46965249609 · job sanitizers](https://github.com/AxorXT/arcade-rescue-herencia/actions/runs/46965249609/job/143764241889) |
+| Job `sanitizers` en rojo provocado (rama `test/sanitizers-rojo`) | [run 46966522271 · job sanitizers](https://github.com/AxorXT/arcade-rescue-herencia/actions/runs/46966522271/job/143768906128) — falla el paso «Ejecutar pruebas con sanitizers» |
+| En ese mismo run, sin sanitizers | build Linux, build Windows y lint en **verde**: el error de memoria pasa desapercibido para las pruebas normales |
+| Commit que provoca el rojo | [`6b613ec`](https://github.com/AxorXT/arcade-rescue-herencia/commit/6b613ec) — `tests/test_sanitizer_demo.cpp` lee `cells[10]` en un vector de 10 |
+| Cómo se deshizo | El PR de `test/sanitizers-rojo` se cerró **sin mergear**: el error nunca llegó a `main` |
 
 ---
 

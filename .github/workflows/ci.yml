@@ -62,6 +62,44 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
+  # Ejecuta las pruebas y el smoke test con AddressSanitizer + UBSan.
+  # Solo Linux: la opcion ARCADE_RESCUE_SANITIZERS de CMake excluye MSVC.
+  # Ver docs/investigacion.md.
+  sanitizers:
+    runs-on: ubuntu-24.04
+    env:
+      # Parar al primer error. Sin halt_on_error, UBSan solo avisa y el
+      # proceso termina con codigo 0 (el job saldria verde igualmente).
+      ASAN_OPTIONS: halt_on_error=1:detect_leaks=1
+      UBSAN_OPTIONS: halt_on_error=1:print_stacktrace=1
+    steps:
+      - name: Descargar el código
+        uses: actions/checkout@v4
+
+      # Los kernels recientes de Ubuntu usan mas bits de aleatoriedad en mmap
+      # de los que soporta ASan y el binario se cuelga con "DEADLYSIGNAL".
+      - name: Ajustar mmap para ASan
+        run: sudo sysctl -w vm.mmap_rnd_bits=28
+
+      - name: Configurar con sanitizers
+        run: >
+          cmake -S . -B build-san
+          -DCMAKE_BUILD_TYPE=Debug
+          -DARCADE_RESCUE_WITH_RAYLIB=OFF
+          -DARCADE_RESCUE_SANITIZERS=ON
+
+      - name: Compilar
+        run: cmake --build build-san
+
+      - name: Ejecutar pruebas con sanitizers
+        run: ctest --test-dir build-san --output-on-failure
+
+      - name: Smoke test headless con sanitizers
+        run: |
+          for seed in 7 42 99; do
+            ./build-san/arcade_rescue --headless --ticks 600 --seed "$seed"
+          done
+
   lint:
     runs-on: ubuntu-24.04
     steps:
