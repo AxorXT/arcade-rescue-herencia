@@ -31,7 +31,9 @@ clang-tidy solo avisa (`WarningsAsErrors` vacío) y no hace fallar el job.
 
 Artifacts: `arcade-rescue-Linux` y `arcade-rescue-Windows` (ejecutable +
 `assets/`, retención de 14 días). El artifact se descargó y se ejecutó con
-`--headless --ticks 300 --seed 7` (captura guardada aparte, ver Pendiente).
+`--headless --ticks 300 --seed 7` 
+
+![Artifact descargado y ejecutado](evidencia/artifact-ejecutado.png)
 
 ## 4. Run rojo provocado y su arreglo
 
@@ -39,6 +41,10 @@ Artifacts: `arcade-rescue-Linux` y `arcade-rescue-Windows` (ejecutable +
 |---|---|
 | Rojo provocado (prueba que falla a propósito) | [46932736539](https://github.com/AxorXT/arcade-rescue-herencia/actions/runs/46932736539) |
 | Verde tras el revert | [46936034937](https://github.com/AxorXT/arcade-rescue-herencia/actions/runs/46936034937) |
+
+![Run rojo provocado](evidencia/run-rojo-provocado.png)
+
+![Run verde tras el revert](evidencia/run-verde-tras-revert.png)
 
 Se añadió `CHECK_EQ(1, 2)` en una rama de prueba, el check se puso rojo, y
 se revirtió el commit y volvió a verde.
@@ -75,5 +81,4 @@ entiendo yo; el resultado se comprobó con los runs enlazados arriba.
 
 ## Pendiente
 
-- Descargar un artifact reciente y adjuntar captura (caducan a los 14 días).
 - Proteger `main` con checks obligatorios (requiere permisos de admin).
