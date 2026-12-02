@@ -42,7 +42,7 @@ std::string environmentVariable(const char* name) {
 #endif
 }
 
-}  // namespace
+} // namespace
 
 std::string executableDirectory() {
 #if defined(_WIN32)
@@ -68,7 +68,9 @@ std::string executableDirectory() {
   if (length <= 0) {
     return {};
   }
-  return fs::path(std::string(buffer.data(), static_cast<std::size_t>(length))).parent_path().string();
+  return fs::path(std::string(buffer.data(), static_cast<std::size_t>(length)))
+      .parent_path()
+      .string();
 #endif
 }
 
@@ -104,4 +106,4 @@ std::string findAsset(const std::string& relativePath, const std::string& explic
   return {};
 }
 
-}  // namespace arcade
+} // namespace arcade

@@ -72,8 +72,7 @@ bool Game::requestDirection(Direction direction) {
 
   // Se compara con el ultimo giro aceptado (el final de la cola) o, si no
   // hay giros pendientes, con la direccion actual.
-  const Direction last =
-      pendingDirections_.empty() ? direction_ : pendingDirections_.back();
+  const Direction last = pendingDirections_.empty() ? direction_ : pendingDirections_.back();
   if (direction == last || isOpposite(direction, last)) {
     return false;
   }
@@ -155,8 +154,8 @@ bool Game::collidesWithBody(Point next, bool growing) const noexcept {
 void Game::spawnFood() {
   // Repite el sorteo hasta encontrar una celda libre. Si la serpiente ocupa
   // toda la rejilla no hay donde poner comida y se sale para no colgarse.
-  const std::size_t cells = static_cast<std::size_t>(config_.gridWidth) *
-                            static_cast<std::size_t>(config_.gridHeight);
+  const std::size_t cells =
+      static_cast<std::size_t>(config_.gridWidth) * static_cast<std::size_t>(config_.gridHeight);
   if (body_.size() >= cells) {
     return;
   }
@@ -179,4 +178,4 @@ void Game::updateHighScore() {
   }
 }
 
-}  // namespace arcade
+} // namespace arcade
