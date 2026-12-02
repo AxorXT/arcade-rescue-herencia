@@ -48,7 +48,7 @@ quedó limpio.
 .\arcade_rescue.exe --headless --ticks 300 --seed 7
 ```
 
-Debe salir una línea JSON con `"state":"Running"` y la versión.
+Debe salir una línea JSON con `"state":"Running"` y `"version":"1.0.0"`.
 
 ## Respuestas preparadas (mi área)
 
@@ -65,6 +65,5 @@ Debe salir una línea JSON con `"state":"Running"` y la versión.
 
 ## Antes del ensayo
 
-1. Alinear con C la versión: la demo muestra `VERSION` y el release es `v1.0.0`.
-2. Descargar un artifact reciente (caducan a los 14 días).
-3. Cronometrar: la parte debe durar 1:30 a 1:40 sin buscar archivos en vivo.
+1. Descargar un artifact reciente del CI de `main` (caducan a los 14 días) y comprobar que el JSON muestre `"version":"1.0.0"`.
+2. Cronometrar: la parte debe durar 1:30 a 1:40 sin buscar archivos en vivo.
