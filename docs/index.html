@@ -1,0 +1,611 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Arcade Rescue, videojuego Snake desarrollado con C++17 y raylib.">
+    <title>Arcade Rescue | Snake</title>
+
+    <style>
+        :root {
+            --background: #090e14;
+            --panel: #101b16;
+            --green: #75f5a0;
+            --text: #e4efe9;
+            --muted: #aabcb0;
+            --border: #263a31;
+        }
+
+        * {
+            box-sizing: border-box;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            margin: 0;
+            background: var(--background);
+            color: var(--text);
+            font-family: Consolas, monospace;
+            line-height: 1.7;
+        }
+
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            padding: 20px 7%;
+            border-bottom: 1px solid var(--border);
+        }
+
+        nav strong {
+            color: var(--green);
+        }
+
+        nav a {
+            color: var(--muted);
+            text-decoration: none;
+            margin-left: 15px;
+        }
+
+        nav a:hover {
+            color: var(--green);
+        }
+
+        .hero {
+            padding: 70px 20px;
+            text-align: center;
+            background: radial-gradient(
+                ellipse at center,
+                #153123,
+                #090e14 75%
+            );
+        }
+
+        .version {
+            display: inline-block;
+            padding: 5px 15px;
+            border: 1px solid var(--green);
+            color: var(--green);
+            border-radius: 20px;
+            font-size: 13px;
+        }
+
+        h1 {
+            font-size: clamp(48px, 9vw, 105px);
+            color: var(--green);
+            line-height: 1;
+            margin: 30px 0;
+            text-shadow: 4px 4px #254a32;
+            letter-spacing: -3px;
+        }
+
+        h2 {
+            color: var(--green);
+        }
+
+        .subtitle {
+            color: var(--muted);
+            font-size: 18px;
+        }
+
+        .buttons {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin: 25px 0;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 13px 24px;
+            border: 1px solid var(--green);
+            border-radius: 5px;
+            text-decoration: none;
+            color: var(--green);
+            font-weight: bold;
+            transition: 0.2s;
+        }
+
+        .btn-primary {
+            background: var(--green);
+            color: var(--background);
+        }
+
+        .btn:hover {
+            background: #b0ffca;
+            color: var(--background);
+            transform: translateY(-3px);
+        }
+
+        .snake {
+            width: 400px;
+            max-width: 100%;
+            margin: 25px auto;
+            display: block;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+        }
+
+        main {
+            max-width: 1100px;
+            margin: auto;
+            padding: 30px 20px;
+        }
+
+        section {
+            margin-bottom: 60px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(
+                auto-fit,
+                minmax(240px, 1fr)
+            );
+            gap: 20px;
+        }
+
+        .card {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 25px;
+        }
+
+        .card h3 {
+            color: var(--green);
+        }
+
+        pre {
+            background: #060a08;
+            border: 1px solid var(--border);
+            border-left: 3px solid var(--green);
+            border-radius: 5px;
+            padding: 20px;
+            overflow-x: auto;
+            color: var(--green);
+        }
+
+        kbd {
+            display: inline-block;
+            padding: 4px 10px;
+            border: 1px solid #526858;
+            border-radius: 4px;
+            background: #18291e;
+            color: var(--green);
+        }
+
+        a {
+            color: var(--green);
+        }
+
+        .badges img {
+            max-width: 100%;
+            margin: 5px;
+        }
+
+        footer {
+            text-align: center;
+            padding: 35px 20px;
+            border-top: 1px solid var(--border);
+            color: var(--muted);
+        }
+
+        @media (max-width: 600px) {
+            nav {
+                justify-content: center;
+                text-align: center;
+            }
+
+            nav a {
+                margin: 5px;
+            }
+
+            .hero {
+                padding: 45px 15px;
+            }
+
+            .subtitle {
+                font-size: 15px;
+            }
+
+            .buttons .btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav>
+        <strong>ARCADE RESCUE</strong>
+
+        <div>
+            <a href="#inicio">Inicio</a>
+            <a href="#jugar">Cómo jugar</a>
+            <a href="#descargas">Descargas</a>
+            <a href="#documentacion">Documentación</a>
+        </div>
+    </nav>
+
+    <header class="hero" id="inicio">
+
+        <span class="version">● VERSION 1.0.0</span>
+
+        <h1>ARCADE<br>RESCUE</h1>
+
+        <p class="subtitle">
+            El clásico Snake vuelve a la vida.<br>
+            Desarrollado con C++17 y raylib.
+        </p>
+
+        <svg class="snake" viewBox="0 0 300 150"
+             role="img" aria-label="Ilustración de Snake">
+
+            <defs>
+                <pattern id="grid" width="15" height="15"
+                         patternUnits="userSpaceOnUse">
+                    <path d="M15 0H0V15"
+                          fill="none"
+                          stroke="#263a31"/>
+                </pattern>
+            </defs>
+
+            <rect width="300" height="150"
+                  fill="#0d1b15"/>
+
+            <rect width="300" height="150"
+                  fill="url(#grid)"/>
+
+            <g fill="#50d77c">
+                <rect x="46" y="106" width="13" height="13"/>
+                <rect x="61" y="106" width="13" height="13"/>
+                <rect x="76" y="106" width="13" height="13"/>
+                <rect x="91" y="106" width="13" height="13"/>
+                <rect x="91" y="91" width="13" height="13"/>
+                <rect x="91" y="76" width="13" height="13"/>
+                <rect x="106" y="76" width="13" height="13"/>
+                <rect x="121" y="76" width="13" height="13"/>
+                <rect x="136" y="76" width="13" height="13"/>
+                <rect x="136" y="61" width="13" height="13"/>
+                <rect x="151" y="61" width="13" height="13"
+                      fill="#b1ff90"/>
+            </g>
+
+            <circle cx="160" cy="65" r="1.5" fill="#193d25"/>
+            <circle cx="160" cy="70" r="1.5" fill="#193d25"/>
+
+            <rect x="226" y="61" width="13" height="13"
+                  rx="2" fill="#ff6978"/>
+        </svg>
+
+        <div class="buttons">
+
+            <a class="btn btn-primary"
+               href="https://github.com/AxorXT/arcade-rescue-herencia/releases/download/v1.0.0/arcade-rescue-windows.zip">
+                Descargar Windows
+            </a>
+
+            <a class="btn"
+               href="https://github.com/AxorXT/arcade-rescue-herencia/releases/download/v1.0.0/arcade-rescue-linux.tar.gz">
+                Descargar Linux
+            </a>
+
+        </div>
+
+        <div class="badges">
+
+            <a href="https://github.com/AxorXT/arcade-rescue-herencia/actions/workflows/ci.yml">
+                <img alt="Estado CI"
+                     src="https://github.com/AxorXT/arcade-rescue-herencia/actions/workflows/ci.yml/badge.svg">
+            </a>
+
+            <a href="https://github.com/AxorXT/arcade-rescue-herencia/actions/workflows/docker.yml">
+                <img alt="Estado Docker"
+                     src="https://github.com/AxorXT/arcade-rescue-herencia/actions/workflows/docker.yml/badge.svg">
+            </a>
+
+            <a href="https://github.com/AxorXT/arcade-rescue-herencia/actions/workflows/release.yml">
+                <img alt="Estado Release"
+                     src="https://github.com/AxorXT/arcade-rescue-herencia/actions/workflows/release.yml/badge.svg">
+            </a>
+
+        </div>
+
+    </header>
+
+    <main>
+
+        <section id="acerca">
+
+            <h2>01 / Acerca del proyecto</h2>
+
+            <p>
+                Arcade Rescue es un videojuego basado en Snake.
+                El proyecto fue recuperado a partir de una versión
+                heredada con errores de compilación, pruebas y
+                distribución.
+            </p>
+
+            <div class="grid">
+
+                <article class="card">
+                    <h3>C++17</h3>
+                    <p>
+                        Lógica de juego desarrollada en C++
+                        y frontend gráfico con raylib.
+                    </p>
+                </article>
+
+                <article class="card">
+                    <h3>CI/CD</h3>
+                    <p>
+                        Compilaciones, pruebas automatizadas y
+                        distribución mediante GitHub Actions.
+                    </p>
+                </article>
+
+                <article class="card">
+                    <h3>Docker</h3>
+                    <p>
+                        Ejecución reproducible en modo headless
+                        sin necesidad de interfaz gráfica.
+                    </p>
+                </article>
+
+            </div>
+
+        </section>
+
+        <section id="jugar">
+
+            <h2>02 / Cómo jugar</h2>
+
+            <p>
+                Controla la serpiente, recolecta comida y aumenta
+                tu puntuación. Evita chocar contra los bordes
+                y contra tu propio cuerpo.
+            </p>
+
+            <div class="grid">
+
+                <div class="card">
+                    <kbd>W</kbd>
+                    <kbd>A</kbd>
+                    <kbd>S</kbd>
+                    <kbd>D</kbd>
+                    <p>Mover la serpiente. También puedes usar las flechas.</p>
+                </div>
+
+                <div class="card">
+                    <kbd>ESPACIO</kbd>
+                    <p>Iniciar partida.</p>
+                </div>
+
+                <div class="card">
+                    <kbd>P</kbd>
+                    <p>Pausar la partida.</p>
+                </div>
+
+                <div class="card">
+                    <kbd>R</kbd>
+                    <p>Reiniciar el juego.</p>
+                </div>
+
+                <div class="card">
+                    <kbd>ESC</kbd>
+                    <p>Salir del juego.</p>
+                </div>
+
+            </div>
+
+        </section>
+
+        <section id="descargas">
+
+            <h2>03 / Descargas</h2>
+
+            <div class="grid">
+
+                <article class="card">
+
+                    <h3>Windows</h3>
+
+                    <p>
+                        Descarga el ZIP, extrae todos los archivos
+                        y ejecuta arcade_rescue.exe.
+                    </p>
+
+                    <a class="btn btn-primary"
+                       href="https://github.com/AxorXT/arcade-rescue-herencia/releases/download/v1.0.0/arcade-rescue-windows.zip">
+                        Descargar ZIP
+                    </a>
+
+                </article>
+
+                <article class="card">
+
+                    <h3>Linux</h3>
+
+                    <p>
+                        Descarga el archivo TAR.GZ, descomprímelo
+                        y ejecuta arcade_rescue. Requiere bibliotecas
+                        compatibles con la compilación de Ubuntu 24.04.
+                    </p>
+
+                    <a class="btn btn-primary"
+                       href="https://github.com/AxorXT/arcade-rescue-herencia/releases/download/v1.0.0/arcade-rescue-linux.tar.gz">
+                        Descargar TAR.GZ
+                    </a>
+
+                </article>
+
+            </div>
+
+            <p>
+                <a href="https://github.com/AxorXT/arcade-rescue-herencia/releases/tag/v1.0.0">
+                    Consultar release v1.0.0
+                </a>
+            </p>
+
+        </section>
+
+        <section id="documentacion">
+
+            <h2>04 / Compilación y pruebas</h2>
+
+            <h3>Clonar el repositorio</h3>
+
+            <pre><code>git clone https://github.com/AxorXT/arcade-rescue-herencia.git
+cd arcade-rescue-herencia</code></pre>
+
+            <h3>Requisitos</h3>
+
+            <p>
+                Git, CMake 3.20 o superior, compilador compatible
+                con C++17 y dependencias de raylib para el modo gráfico.
+            </p>
+
+            <h3>Dependencias gráficas en Ubuntu</h3>
+
+            <pre><code>sudo apt-get update
+sudo apt-get install -y libgl1-mesa-dev libx11-dev libxrandr-dev libxinerama-dev libxcursor-dev libxi-dev</code></pre>
+
+            <h3>Compilar con CMake</h3>
+
+            <pre><code>cmake -S . -B build
+cmake --build build --config Release</code></pre>
+
+            <h3>Ejecutar pruebas automatizadas</h3>
+
+            <pre><code>ctest --test-dir build -C Release --output-on-failure --no-tests=error</code></pre>
+
+            <h3>Ejecutar en Windows</h3>
+
+            <pre><code>.\build\Release\arcade_rescue.exe</code></pre>
+
+            <h3>Ejecutar en Linux</h3>
+
+            <pre><code>./build/arcade_rescue</code></pre>
+
+            <h3>Smoke test en Windows</h3>
+
+            <pre><code>.\build\Release\arcade_rescue.exe --headless --ticks 300 --seed 7</code></pre>
+
+            <h3>Smoke test en Linux</h3>
+
+            <pre><code>./build/arcade_rescue --headless --ticks 300 --seed 7</code></pre>
+
+        </section>
+
+        <section id="docker">
+
+            <h2>05 / Docker y GHCR</h2>
+
+            <p>
+                La imagen Docker contiene una versión del juego
+                compilada sin interfaz gráfica. Durante su
+                construcción se ejecutan las pruebas automatizadas
+                y un smoke test.
+            </p>
+
+            <h3>Construir la imagen localmente</h3>
+
+            <pre><code>docker build -t arcade-rescue .
+docker run --rm arcade-rescue</code></pre>
+
+            <h3>Descargar la imagen publicada</h3>
+
+            <pre><code>docker pull ghcr.io/axorxt/arcade-rescue-herencia:latest
+docker run --rm ghcr.io/axorxt/arcade-rescue-herencia:latest</code></pre>
+
+            <a class="btn"
+               href="https://github.com/users/AxorXT/packages/container/package/arcade-rescue-herencia">
+                Consultar paquete GHCR
+            </a>
+
+        </section>
+
+        <section id="equipo">
+
+            <h2>06 / Equipo de desarrollo</h2>
+
+            <div class="grid">
+
+                <article class="card">
+                    <h3>Diego</h3>
+                    <p>Build master y CI.</p>
+                </article>
+
+                <article class="card">
+                    <h3>Claudio</h3>
+                    <p>QA, corrección de errores y pruebas.</p>
+                </article>
+
+                <article class="card">
+                    <h3>Angel</h3>
+                    <p>Release, Docker, GHCR y GitHub Pages.</p>
+                </article>
+
+            </div>
+
+        </section>
+
+        <section id="creditos">
+
+            <h2>07 / Créditos y recursos</h2>
+
+            <p>
+                Proyecto Arcade Rescue. Licencia MIT.
+                Fuente Press Start 2P bajo SIL Open Font License 1.1.
+            </p>
+
+            <p>
+                Se utilizó inteligencia artificial como apoyo
+                para comprender errores, preparar configuraciones
+                y documentar el proyecto.
+            </p>
+
+            <div class="buttons">
+
+                <a class="btn"
+                   href="https://github.com/AxorXT/arcade-rescue-herencia">
+                    Repositorio
+                </a>
+
+                <a class="btn"
+                   href="https://github.com/AxorXT/arcade-rescue-herencia/actions">
+                    GitHub Actions
+                </a>
+
+                <a class="btn"
+                   href="https://github.com/AxorXT/arcade-rescue-herencia/blob/main/docs/investigacion.md">
+                    Investigación
+                </a>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <footer>
+
+        <strong>ARCADE RESCUE — V1.0.0</strong>
+
+        <p>
+            De build roto a release.
+            Proyecto académico.
+        </p>
+
+        <p>2026 · Licencia MIT</p>
+
+    </footer>
+
+</body>
+</html>
