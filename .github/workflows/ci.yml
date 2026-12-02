@@ -46,11 +46,16 @@ jobs:
       - name: Descargar el código
         uses: actions/checkout@v4
 
-      - name: Instalar herramientas de lint
-        run: sudo apt-get update && sudo apt-get install -y clang-format clang-tidy
+      - name: Instalar clang-format 19.1.5 y clang-tidy
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang-tidy
+          python3 -m pip install --user clang-format==19.1.5
 
       - name: Comprobar formato
-        run: clang-format --dry-run --Werror $(git ls-files 'src/*.cpp' 'include/*.hpp' 'tests/*.cpp' 'tests/*.hpp')
+        run: |
+          ~/.local/bin/clang-format --version
+          ~/.local/bin/clang-format --dry-run --Werror $(git ls-files 'src/*.cpp' 'include/*.hpp' 'tests/*.cpp' 'tests/*.hpp')
 
       - name: Configurar para clang-tidy
         run: cmake -S . -B build -DARCADE_RESCUE_WITH_RAYLIB=OFF
