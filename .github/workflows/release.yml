@@ -1,0 +1,95 @@
+name: Release Arcade Rescue
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Compilar ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+
+    runs-on: ${{ matrix.os }}
+
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+
+      - name: Instalar dependencias Linux
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libgl1-mesa-dev libx11-dev libxrandr-dev libxinerama-dev libxcursor-dev libxi-dev
+
+      - name: Configurar CMake
+        run: cmake -S . -B build
+
+      - name: Compilar juego
+        run: cmake --build build --config Release
+
+      - name: Ejecutar pruebas
+        run: ctest --test-dir build -C Release --output-on-failure --no-tests=error
+
+      - name: Smoke test Linux
+        if: runner.os == 'Linux'
+        run: ./build/arcade_rescue --headless --ticks 300 --seed 7
+
+      - name: Smoke test Windows
+        if: runner.os == 'Windows'
+        run: .\build\Release\arcade_rescue.exe --headless --ticks 300 --seed 7
+
+      - name: Empaquetar Linux
+        if: runner.os == 'Linux'
+        run: |
+          mkdir -p dist
+          cp build/arcade_rescue dist/
+          cp -r assets dist/
+          tar -czf arcade-rescue-linux.tar.gz -C dist .
+
+      - name: Empaquetar Windows
+        if: runner.os == 'Windows'
+        run: |
+          New-Item -ItemType Directory -Force dist
+          Copy-Item build\Release\arcade_rescue.exe dist\
+          Copy-Item -Recurse assets dist\
+          Compress-Archive -Path dist\* -DestinationPath arcade-rescue-windows.zip
+
+      - name: Subir artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-${{ runner.os }}
+          path: |
+            arcade-rescue-linux.tar.gz
+            arcade-rescue-windows.zip
+          if-no-files-found: error
+
+  release:
+    name: Publicar Release
+    needs: build
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Descargar artifacts
+        uses: actions/download-artifact@v4
+        with:
+          pattern: release-*
+          path: release-files
+          merge-multiple: true
+
+      - name: Crear release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "${{ github.ref_name }}" \
+            release-files/arcade-rescue-linux.tar.gz \
+            release-files/arcade-rescue-windows.zip \
+            --repo "${{ github.repository }}" \
+            --title "Arcade Rescue ${{ github.ref_name }}" \
+            --notes "Primera version estable de Arcade Rescue. Incluye correcciones del juego, pruebas automatizadas y ejecutables para Linux y Windows."
