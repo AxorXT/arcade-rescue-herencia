@@ -1,3 +1,11 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
   build:
     strategy:
       fail-fast: false
@@ -31,3 +39,21 @@
       - name: Smoke test headless (Windows)
         if: runner.os == 'Windows'
         run: .\build\Release\arcade_rescue.exe --headless --ticks 300 --seed 7
+
+  lint:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Descargar el código
+        uses: actions/checkout@v4
+
+      - name: Instalar herramientas de lint
+        run: sudo apt-get update && sudo apt-get install -y clang-format clang-tidy
+
+      - name: Comprobar formato
+        run: clang-format --dry-run --Werror $(git ls-files 'src/*.cpp' 'include/*.hpp' 'tests/*.cpp' 'tests/*.hpp')
+
+      - name: Configurar para clang-tidy
+        run: cmake -S . -B build -DARCADE_RESCUE_WITH_RAYLIB=OFF
+
+      - name: Analizar con clang-tidy
+        run: clang-tidy -p build --quiet $(git ls-files 'src/*.cpp' 'tests/*.cpp')
