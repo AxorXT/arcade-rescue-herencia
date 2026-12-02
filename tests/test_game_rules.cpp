@@ -37,7 +37,7 @@ void parkFood(Game& game) {
   game.placeFood({0, 0});
 }
 
-}  // namespace
+} // namespace
 
 // QA: "A veces la comida aparece donde ya esta la serpiente".
 // En una rejilla pequena, con la serpiente creciendo, el sorteo de comida cae
@@ -116,7 +116,7 @@ TEST_CASE(hitting_own_body_ends_the_game) {
   Game game{};
   game.start();
   eatAhead(game);
-  eatAhead(game);  // largo 5: (14,9) (13,9) (12,9) (11,9) (10,9)
+  eatAhead(game); // largo 5: (14,9) (13,9) (12,9) (11,9) (10,9)
   parkFood(game);
 
   game.requestDirection(Direction::Down);
@@ -124,7 +124,7 @@ TEST_CASE(hitting_own_body_ends_the_game) {
   game.requestDirection(Direction::Left);
   game.step();
   game.requestDirection(Direction::Up);
-  game.step();  // intenta entrar en (13,9), que es cuerpo
+  game.step(); // intenta entrar en (13,9), que es cuerpo
 
   CHECK(game.state() == GameState::GameOver);
 }
@@ -133,7 +133,7 @@ TEST_CASE(hitting_own_body_ends_the_game) {
 TEST_CASE(following_own_tail_is_allowed) {
   Game game{};
   game.start();
-  eatAhead(game);  // largo 4: (13,9) (12,9) (11,9) (10,9)
+  eatAhead(game); // largo 4: (13,9) (12,9) (11,9) (10,9)
   parkFood(game);
 
   game.requestDirection(Direction::Down);
@@ -141,7 +141,7 @@ TEST_CASE(following_own_tail_is_allowed) {
   game.requestDirection(Direction::Left);
   game.step();
   game.requestDirection(Direction::Up);
-  game.step();  // entra en (12,9), donde estaba la cola
+  game.step(); // entra en (12,9), donde estaba la cola
 
   CHECK(game.isRunning());
 }
