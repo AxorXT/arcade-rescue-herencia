@@ -13,6 +13,8 @@ RUN cmake -S . -B build \
 
 RUN cmake --build build
 
+RUN ctest --test-dir build --output-on-failure --no-tests=error
+
 RUN ./build/arcade_rescue --headless --ticks 300 --seed 7
 
 CMD ["./build/arcade_rescue", "--headless", "--ticks", "300", "--seed", "7"]

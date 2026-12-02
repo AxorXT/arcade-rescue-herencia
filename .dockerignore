@@ -1,0 +1,10 @@
+.git
+.github
+.vscode
+.vs
+build/
+out/
+*.exe
+*.zip
+*.tar
+docker-error-heredado.txt
