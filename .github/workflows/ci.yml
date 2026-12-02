@@ -40,6 +40,28 @@ jobs:
         if: runner.os == 'Windows'
         run: .\build\Release\arcade_rescue.exe --headless --ticks 300 --seed 7
 
+      - name: Preparar artifact (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          mkdir -p dist
+          cp build/arcade_rescue dist/
+          cp -r assets dist/
+
+      - name: Preparar artifact (Windows)
+        if: runner.os == 'Windows'
+        run: |
+          New-Item -ItemType Directory -Force dist
+          Copy-Item build\Release\arcade_rescue.exe dist\
+          Copy-Item -Recurse assets dist\
+
+      - name: Subir artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: arcade-rescue-${{ runner.os }}
+          path: dist/
+          if-no-files-found: error
+          retention-days: 14
+
   lint:
     runs-on: ubuntu-24.04
     steps:
