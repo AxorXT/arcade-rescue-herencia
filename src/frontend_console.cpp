@@ -58,7 +58,7 @@ class Terminal {
       rawEnabled_ = true;
     }
 #endif
-    cout << "\x1b[2J" << kHideCursor << kHome << endl;
+    cout << "\x1b[2J" << kHideCursor << kHome << '\n' << std::flush;
   }
 
   ~Terminal() {
