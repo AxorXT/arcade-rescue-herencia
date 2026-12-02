@@ -82,8 +82,10 @@ target_compile_options(arcade_core PRIVATE ${ARCADE_RESCUE_WARNINGS})
 # --- Frontend grafico opcional ---------------------------------------------
 set(ARCADE_RESCUE_RAYLIB_AVAILABLE OFF)
 
+set(ARCADE_RESCUE_RAYLIB_VERSION 6.2)
+
 if(ARCADE_RESCUE_WITH_RAYLIB)
-  find_package(raylib 4.5 QUIET)
+  find_package(raylib ${ARCADE_RESCUE_RAYLIB_VERSION} QUIET)
   if(NOT raylib_FOUND AND ARCADE_RESCUE_FETCH_RAYLIB)
     message(STATUS "raylib no encontrada: se descargara con FetchContent")
     include(FetchContent)
@@ -93,7 +95,7 @@ if(ARCADE_RESCUE_WITH_RAYLIB)
     FetchContent_Declare(
       raylib
       GIT_REPOSITORY https://github.com/raysan5/raylib.git
-      GIT_TAG 6.2
+      GIT_TAG ${ARCADE_RESCUE_RAYLIB_VERSION}
       GIT_SHALLOW TRUE)
     FetchContent_MakeAvailable(raylib)
   endif()
