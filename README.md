@@ -1,134 +1,260 @@
-# ARCADE RESCUE — arcade-rescue-starter
 
-> **Estado del proyecto: heredado.** El estudio anterior lo dejó a medias.
-> Compila "a veces", nadie sabe qué versión está publicada y no existe pipeline.
+<div align="center">
 
-Snake en C++17 con raylib. Este repositorio es el punto de partida de la
-actividad **ARCADE RESCUE: de build roto a release**. El objetivo no es reescribir
-el juego: es **rescatarlo** y convertirlo en un producto que se compile, se pruebe,
-se empaquete y se distribuya de forma automática.
+# 🕹️ ARCADE RESCUE
 
-Lee el documento de la actividad que te entregará el instructor antes de tocar
-código: ahí están el cronograma, los entregables y la rúbrica.
+### De build roto a release
+
+![CI](https://github.com/AxorXT/arcade-rescue-herencia/actions/workflows/ci.yml/badge.svg)
+![Docker](https://github.com/AxorXT/arcade-rescue-herencia/actions/workflows/docker.yml/badge.svg)
+![Version](https://img.shields.io/badge/version-1.0.0-brightgreen)
+![C++](https://img.shields.io/badge/C%2B%2B-17-blue)
+![License](https://img.shields.io/badge/license-MIT-green)
+
+Videojuego Snake desarrollado con C++17 y raylib.
+
+[🌐 Sitio web](https://axorxt.github.io/arcade-rescue-herencia/) |
+[📦 Descargar juego](https://github.com/AxorXT/arcade-rescue-herencia/releases/tag/v1.0.0) |
+[🐳 GHCR](https://github.com/users/AxorXT/packages/container/package/arcade-rescue-herencia)
+
+</div>
 
 ---
 
-## 1. Qué hay en el repositorio
+## Descripción
 
-```
-.
-├── CMakeLists.txt        # build del proyecto
-├── VERSION               # version del producto
-├── Dockerfile            # imagen de contenedor (heredada)
-├── assets/               # fuente pixel y icono
-├── include/arcade/       # cabeceras del nucleo y del frontend
-├── src/                  # logica del juego + frontends
-└── tests/                # arnes de pruebas y un par de pruebas iniciales
-```
+Arcade Rescue es un videojuego basado en el clásico Snake.
 
-- `include/arcade/game.hpp` y `src/game.cpp`: reglas del juego (sin gráficos).
-- `src/frontend_raylib.cpp`: ventana, input y dibujo con raylib.
-- `src/frontend_console.cpp`: versión de terminal.
-- `src/app.cpp`: bucle de simulación, clock de ticks y modo `--headless`.
-- `src/main.cpp`: argumentos de línea de comandos.
+El proyecto forma parte de una actividad académica cuyo objetivo
+es recuperar un videojuego heredado con errores de compilación,
+lógica, pruebas y distribución.
 
-El binario soporta `--headless`, que simula partidas sin abrir ventana. Sirve para
-CI y para contenedores sin GPU.
+Se implementaron herramientas y prácticas de DevOps para permitir
+la compilación, validación y distribución automatizada del producto.
 
-## 2. Cómo empezar
+## Características
 
-Requisitos: CMake ≥ 3.20, compilador con C++17, Git. raylib se descarga sola
-durante la configuración (necesita conexión la primera vez).
+- Videojuego desarrollado en C++17.
+- Interfaz gráfica mediante raylib.
+- Frontend de consola.
+- Modo headless.
+- Pruebas automatizadas mediante CTest.
+- CI/CD mediante GitHub Actions.
+- Compilaciones para Linux y Windows.
+- Análisis estático y sanitizers.
+- Distribución mediante GitHub Releases.
+- Imagen Docker publicada en GHCR.
+- Sitio web mediante GitHub Pages.
+
+## Descargas
+
+La versión estable actual es **v1.0.0**.
+
+| Plataforma | Descarga |
+|---|---|
+| Windows | [Descargar ZIP](https://github.com/AxorXT/arcade-rescue-herencia/releases/download/v1.0.0/arcade-rescue-windows.zip) |
+| Linux | [Descargar TAR.GZ](https://github.com/AxorXT/arcade-rescue-herencia/releases/download/v1.0.0/arcade-rescue-linux.tar.gz) |
+
+Descomprime todos los archivos antes de ejecutar el videojuego.
+
+En Linux se requieren bibliotecas de ejecución compatibles con
+la compilación de Ubuntu 24.04.
+
+## Cómo jugar
+
+Controla la serpiente y recolecta comida para aumentar tu puntuación
+y longitud. Evita chocar contra los bordes y contra tu propio cuerpo.
+
+| Tecla | Acción |
+|---|---|
+| WASD / Flechas | Movimiento |
+| Espacio | Iniciar partida |
+| P | Pausar |
+| R | Reiniciar |
+| ESC | Salir |
+
+## Requisitos de compilación
+
+- Git.
+- CMake 3.20 o superior.
+- Compilador compatible con C++17.
+- Conexión a internet para descargar raylib.
+- Docker Desktop o Docker Engine (opcional).
+
+### Clonar el repositorio
 
 ```bash
-# (comando heredado del README anterior)
-g++ -std=c++17 -O2 src/main.cpp -o arcade_rescue
-./arcade_rescue
+git clone https://github.com/AxorXT/arcade-rescue-herencia.git
+cd arcade-rescue-herencia
 ```
 
-Si ese comando no funciona, revisa cómo está definido el build en `CMakeLists.txt`.
-El proyecto está pensado para compilarse con CMake:
+### Dependencias gráficas en Ubuntu
+
+```bash
+sudo apt-get update
+sudo apt-get install -y libgl1-mesa-dev libx11-dev \
+libxrandr-dev libxinerama-dev libxcursor-dev libxi-dev
+```
+
+### Compilar en Linux
 
 ```bash
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build
 ```
 
-En Windows con Visual Studio:
+### Compilar en Windows
+
+Desde una terminal con las herramientas de compilación
+de Visual Studio disponibles:
 
 ```powershell
 cmake -S . -B build
 cmake --build build --config Release
 ```
 
-Ejecución:
+### Ejecutar en Linux
 
 ```bash
-./build/arcade_rescue            # ventana (raylib)
-./build/arcade_rescue --console  # terminal
+./build/arcade_rescue
+```
+
+### Ejecutar en Windows
+
+```powershell
+.\build\Release\arcade_rescue.exe
+```
+
+## Pruebas automatizadas
+
+```bash
+ctest --test-dir build -C Release --output-on-failure --no-tests=error
+```
+
+Las pruebas verifican el comportamiento de la lógica del juego.
+El pipeline también ejecuta pruebas en modo headless.
+
+### Smoke test en Linux
+
+```bash
 ./build/arcade_rescue --headless --ticks 300 --seed 7
 ```
 
-Controles: **WASD**/flechas, **ESPACIO** iniciar, **P** pausa, **R** reiniciar,
-**ESC** salir. Reglas: +10 puntos por comida, una celda de crecimiento por comida,
-victoria al alcanzar la meta de comidas, derrota al chocar con el borde o con el
-propio cuerpo.
+### Smoke test en Windows
 
-## 3. Docker
+```powershell
+.\build\Release\arcade_rescue.exe --headless --ticks 300 --seed 7
+```
+
+La semilla fija permite obtener simulaciones reproducibles.
+
+## CI/CD
+
+El proyecto utiliza GitHub Actions para automatizar los procesos
+de compilación, validación y distribución.
+
+| Workflow | Función |
+|---|---|
+| ci.yml | Compilación, pruebas, lint, sanitizers y artifacts. |
+| docker.yml | Construcción, validación y publicación de la imagen Docker. |
+| release.yml | Compilación y publicación de releases mediante tags. |
+
+Los artifacts se generan para Linux y Windows y se conservan
+durante 14 días en el workflow de CI.
+
+## Docker
+
+El Dockerfile utiliza Ubuntu 24.04 como imagen base.
+
+Durante la construcción:
+
+1. Se instalan las dependencias.
+2. Se configura el proyecto con CMake.
+3. Se desactiva raylib.
+4. Se compila el videojuego.
+5. Se ejecutan las pruebas mediante CTest.
+6. Se ejecuta un smoke test headless.
+
+### Construir la imagen localmente
 
 ```bash
 docker build -t arcade-rescue .
 docker run --rm arcade-rescue
 ```
 
-El Dockerfile heredado no está pensado para CI ni para ejecutarse sin pantalla.
-Justifica técnicamente qué debe hacer el contenedor: compilar, probar y ejecutar
-un smoke test headless es una opción razonable; jugar con ventana dentro del
-contenedor no lo es.
+### Descargar la imagen publicada en GHCR
 
-## 4. Pruebas
+```bash
+docker pull ghcr.io/axorxt/arcade-rescue-herencia:latest
+```
 
-Hay un arnés mínimo sin dependencias externas en `tests/` con dos pruebas de
-humo. **No está enganchado al build**: `ctest` no ejecuta nada todavía.
+### Ejecutar la imagen
 
-El equipo debe:
+```bash
+docker run --rm ghcr.io/axorxt/arcade-rescue-herencia:latest
+```
 
-1. Enganchar la carpeta de pruebas al build.
-2. Escribir al menos **tres pruebas automatizadas** propias.
-3. Conseguir que al menos una de ellas **falle con el código heredado** y pase
-   tras la corrección.
+La imagen no requiere una ventana gráfica ni una GPU.
 
-## 5. Informe de QA (heredado)
+## Release
 
-Estos son los síntomas que reportaron los jugadores antes de que el estudio
-cerrara. No hay reproducción paso a paso ni stack traces: ese trabajo es tuyo.
+La versión v1.0.0 fue publicada automáticamente mediante
+el workflow release.yml.
 
-- "En una máquina limpia el build no termina."
-- "A veces la comida aparece donde ya está la serpiente."
-- "El marcador no cuadra con las comidas que llevo."
-- "La partida no termina cuando debería."
-- "Al ejecutar desde la carpeta de build, la fuente pixel no carga."
-- "`ctest` dice que no hay pruebas."
+El workflow se activa al publicar un tag de versión y genera
+los ejecutables para Linux y Windows.
 
-## 6. Reglas de la actividad
+[Consultar release v1.0.0](https://github.com/AxorXT/arcade-rescue-herencia/releases/tag/v1.0.0)
 
-- No cambies las reglas del juego para que las pruebas pasen: corrige la causa.
-- Los workflows de GitHub Actions se construyen **desde cero**; no se entregan.
-- No subas secretos, tokens ni credenciales al repositorio.
-- No subas artefactos de build (`build/`, binarios, ZIPs).
-- Cada corrección debe tener un commit con un mensaje que explique el *porqué*.
+## GitHub Pages
 
-## 7. Entregables (resumen)
+El proyecto cuenta con un sitio web que incluye información
+del videojuego, instrucciones de compilación, controles,
+descargas y documentación.
 
-Repositorio propio en GitHub con: juego funcional, lint y pruebas, workflows de
-CI con matrix Linux/Windows, artifacts descargables, release tagueada, imagen en
-GHCR, página en GitHub Pages y un documento de investigación sobre una
-herramienta que no se haya visto en clase.
+[Visitar sitio web](https://axorxt.github.io/arcade-rescue-herencia/)
 
-La rúbrica completa y el detalle de cada entregable están en el documento de la
-actividad.
+## Evidencias
+
+- [Pipeline de CI](https://github.com/AxorXT/arcade-rescue-herencia/actions/runs/46973721088)
+- [Publicación en GHCR](https://github.com/AxorXT/arcade-rescue-herencia/actions/runs/46973721259)
+- [Workflow de release](https://github.com/AxorXT/arcade-rescue-herencia/actions/runs/46981414146)
+- [Release v1.0.0](https://github.com/AxorXT/arcade-rescue-herencia/releases/tag/v1.0.0)
+- [GitHub Actions](https://github.com/AxorXT/arcade-rescue-herencia/actions)
+- [Sitio web](https://axorxt.github.io/arcade-rescue-herencia/)
+
+## Investigación
+
+Se realizó una investigación sobre AddressSanitizer y
+UndefinedBehaviorSanitizer como herramientas para detectar
+errores durante la ejecución del código.
+
+[Consultar investigación](docs/investigacion.md)
+
+## Equipo de desarrollo
+
+| Integrante | Responsabilidades |
+|---|---|
+| Diego | Build master, CMake y CI. |
+| Claudio | QA, corrección de errores, pruebas e investigación. |
+| Angel | Docker, GHCR, releases, GitHub Pages y documentación. |
+
+## Uso de inteligencia artificial
+
+Se utilizó ChatGPT como herramienta de apoyo para comprender
+errores de compilación, preparar configuraciones de Docker,
+proponer workflows de GitHub Actions, desarrollar el sitio web
+y redactar la documentación.
+
+Las configuraciones fueron revisadas, implementadas y probadas
+por los integrantes responsables.
+
+## Licencia
+
+Proyecto distribuido bajo licencia MIT.
+
+Fuente Press Start 2P bajo SIL Open Font License 1.1.
 
 ---
 
-Licencia MIT. Fuente *Press Start 2P* bajo SIL Open Font License 1.1
-(`assets/fonts/OFL.txt`).
+**ARCADE RESCUE — v1.0.0**
